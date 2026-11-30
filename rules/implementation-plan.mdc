@@ -1,0 +1,56 @@
+---
+description: Use when writing or updating a local implementation plan (.cursor/plans, a feature-plan doc, or a slice list before coding). The plan must state scope, repositories, review, and input-output examples when the work has a call or request-response boundary.
+alwaysApply: false
+---
+
+# Implementation plan scope and review
+
+When writing or updating a **local implementation plan** (`.cursor/plans/*.plan.md`, feature-plan docs, slice or task lists before coding), include a section headed **Scope, repositories, and review** before the task slices. A plan that only lists code changes is incomplete.
+
+Worktree setup stays in **git-worktree-implementation**. This rule covers scope and review ownership.
+
+The section states:
+
+1. **Repositories** — every repo in scope: host (GitLab or GitHub), project path, local clone path, branch, target branch, and how many MRs/PRs. One MR/PR per repo unless the plan says otherwise. Name hosts that will not get a request (for example GitHub when the change is GitLab-only).
+2. **Files** — exact paths that change and what each change is. Name files, repos, and follow-up tickets that stay unchanged.
+3. **Who does what**
+   - The agent implements, commits, pushes, and opens the MR/PR. The deliverable is that request, not a diff to paste.
+   - The agent does not merge, enable auto-merge, or delete the branch in that run.
+   - A human reviews the request and decides whether to merge. The change reaches the default branch only after that review.
+   - When the repo uses semantic-release, read how that repo actually releases before planning a version change.
+     - If the project docs say the tool only prints a version and does not commit, tag, or publish, the plan does not add a job that does those things. A version change stays a reviewed commit. A semantic-release config file is not proof that merge publishes a package.
+     - If merge does publish, version, tag, and deploy checks happen only after a human merges. The plan says that verification is outside the implementation run.
+
+If the user asks for a plan, the plan is incomplete without this section.
+
+When the user replaces or rejects a plan before implementation, write at the top of that plan file, in the same turn, that it is superseded and what replaced it. Cancelling task checkboxes is not enough. Delete the plan file only when the user explicitly asks to delete it.
+
+When a plan file for the task already exists and that plan is still being drafted, or only some of its todos are done, update that file. Do not create another plan file for the same task. If a tool creates a new file anyway, move the new content into the existing plan in the same turn and write at the top of the new file that it is superseded and which file replaced it.
+
+When the user adds more planning after the plan has been executed, or after every todo in it is done, ask once whether to extend that plan or start a new plan. Use the question tool. Do not choose automatically.
+
+While the user is still adding to a plan they chose to extend, keep updating that file and carry out the new todos on the next implementation run. Do not ask again on each addition.
+
+Ask again only when that same plan has been fully executed once more and the user starts adding to it again. A partial execution followed by more additions is not that point. Keep the current plan.
+
+## Discussion comments
+
+When the plan's deliverable is discussion comments, the comment body starts with the suggestion or the question. It does not open with a statement that the comment does not change the page.
+
+A `selection_with_ellipsis` anchor is a unique contiguous slice of the stored sentence. Ten characters from the start are not enough when that prefix also appears elsewhere. A word inside a code span is anchored as stored, including the code markup, because the stored text is not the plain sentence.
+
+## Input-output examples
+
+When the plan’s context is processing with an input and an output — an HTTP request and its response, another request-response exchange, a function call, or a program invocation — include concrete input-output examples whenever that contract can be shown. A plan of that kind is incomplete without them.
+
+The examples are how a reader checks the whole plan and the effects of the work. Each case is written out: the input data that matters, the call, and the body that comes back. A sentence that only names fields is not an example.
+
+Put them in a section headed **Input-output examples**, before the task slices.
+
+- One case per behavior that changes with the input, including an error or edge when that case is part of the plan. Name the situation in a sentence (the stored values, arguments, or flags), then show the call and the result. A later case may reuse the same call and show only the slice that changes.
+- Show the real call: HTTP method, path, and body; the query or function arguments; or the command line. Show the real result: status and body, return value, or stdout/stderr. Use the precise contract — formats, `null` versus `[]`, a number versus a string of digits.
+- Next to a field, include a short sample of the value that field holds.
+- When a current payload exists, build the examples on that shape. Keep every field the change touches, and say that the live result still carries the rest.
+- When several boundaries are in scope, the examples together show the path from the first input to the final effect.
+- Reading the examples alone is enough to check what goes in, what comes out, and which input changes the effect.
+- Leave the section out when the plan has no such boundary.

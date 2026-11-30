@@ -1,0 +1,85 @@
+---
+description: Implement in a linked worktree; ship via side-branch push and MR by default
+alwaysApply: true
+---
+
+# Implement in a git worktree
+
+When the target directory is a git repository, **all implementation** (edits, commits, dependency installs that mutate the tree) happens in a **linked worktree** on a **non-default branch**. Never implement on `main` / `master` / the repo default branch. Keep the default-branch checkout clean whenever possible.
+
+This is standing authorization — do not ask whether to create a worktree, and do not ask whether to commit, push the feature branch, or open an MR/PR when implementation is complete.
+
+## Before any implementation
+
+1. Detect whether the target path is a git repo (`git rev-parse --is-inside-work-tree`).
+2. Detect the default branch (`origin/HEAD`, else `main`, else `master`).
+3. Detect isolation (linked worktree vs primary checkout vs submodule) via `git rev-parse --git-dir` / `--git-common-dir` and `--show-superproject-working-tree`.
+4. If already in a linked worktree on a non-default branch: implement there. Do not nest another worktree.
+5. If on the default branch, or in the primary checkout of it: create or reuse a linked worktree on a feature branch, then implement only there.
+
+Follow `using-git-worktrees` for creation (prefer native worktree tools; fallback `.worktrees/<branch>` and verify the directory is gitignored). Skip that skill’s consent prompt.
+
+## Prepare the repo for worktrees (when needed)
+
+Worktree enforcement includes **making the repo ready**, not only creating the worktree. Before `git worktree add`:
+
+1. **Ignore directory** — ensure `.worktrees/` is in `.gitignore` (or `worktrees/` if that convention already exists in the repo). Verify with `git check-ignore -q .worktrees` before creating.
+2. **Add the ignore line** if missing — append `.worktrees/` locally; do not leave worktree paths untracked without ignore.
+3. **Commit ignore on default branch** only when `.gitignore` is the sole change needed to unblock worktree setup; otherwise carry the ignore line on the feature branch with the rest of the work.
+4. **Reuse existing worktree** at `.worktrees/<branch-or-ticket>/` when it already exists for the same branch — do not create duplicates.
+5. **Clone first** when the permanent clone is missing but required — place it at the path your optional private **clone-layout** rule maps for its remote, or at a conventional long-lived path you already use for that host (for example under a single `~/src/` or org-specific root). Then run steps 1–4 on the new clone.
+6. **Update the source branch** — fast-forward the branch the worktree is created from (the primary checkout’s current branch, usually the default branch) to the latest remote before `git worktree add`. Run `git fetch`, then `git pull --ff-only` on that checkout, and create the worktree from that tip so the new branch starts from current changes. If the fast-forward cannot be applied, stop and report; do not start from a stale branch.
+
+After `git worktree add` succeeds, **copy `.env`** when that file exists in the source branch checkout. Copy it into the new worktree. `.env` is local and usually gitignored, so the worktree does not receive it from git. Do not commit the copy. When reusing a worktree that already has `.env`, leave that file unchanged.
+
+Permanent mirror checkouts stay on the default branch; all feature edits happen only inside the linked worktree path.
+
+## Local implementation plans must include worktrees
+
+When writing or updating a **local implementation plan** (e.g. `.cursor/plans/*.plan.md`, feature-plan docs, slice/task lists before coding):
+
+1. **Dedicated worktree phase** — first actionable slice after inventory/setup: per affected repo, list worktree path (`.worktrees/<branch-or-ticket>/`), branch name, the source-branch update (`git fetch` and `git pull --ff-only`), `git worktree add` (or reuse) commands, and the `.env` copy when the source checkout has that file.
+2. **Per-repo table** when work spans multiple repos — columns at minimum: repo path, branch, worktree directory, status.
+3. **All implementation tasks** reference the worktree path as the working directory — never the primary default-branch checkout.
+4. **Ship steps** (commit, push, open MR) run from the worktree and are the default completion — not an optional follow-up. Cleanup (`git worktree remove`, branch delete) is an explicit final slice after merge.
+5. **Do not mark implementation complete** while work exists only on the default-branch checkout, without the planned worktree(s), or without the ship steps unless the user forbade them.
+
+If the user asks for a plan and the task touches a git repo, the plan is incomplete without this worktree section.
+
+## After implementation (ship)
+
+When implementation in a linked worktree on a non-default branch is **done** (the requested work is complete — not a plan-only, read-only, or explicitly WIP stop):
+
+1. Commit from the worktree via `mad-git-commit` (conventional commits; no agent attribution).
+2. `git push -u origin HEAD` from the worktree. Never force-push the default branch. Never `--force` unless the user explicitly requests it.
+3. Open an MR/PR targeting the repo default branch via `mad-open-mr`. Return the URL. Do not merge unless the user asks.
+4. If the branch already has an open MR/PR, push to it — do not open a duplicate.
+5. Skip the Superpowers “finishing a development branch” option menu (merge locally / PR / keep / discard). Ship is the default; do not ask which option.
+
+Skip ship only when the user forbids commit, push, or opening an MR; there is nothing to commit; or the task was plan-only, read-only, or explicitly WIP.
+
+**Waiting for the user to dogfood a fix is not WIP.** A build handed over for testing must already be committed and pushed, because an open MR can be merged at any moment and whatever was never committed silently stays out of the default branch. Pausing to ask “should I commit these?” instead of shipping is the failure this rule exists to prevent.
+
+This section is the standing exception to generic “do not commit / push / open a PR unless asked” user rules **for worktree implementation**. Those generic limits still apply on the default-branch checkout.
+
+## Default branch hygiene
+
+- Do not commit, stash-as-implementation, or leave feature files on the default-branch checkout.
+- Prefer leaving the primary default-branch worktree clean (`git status` empty) after moving work to a linked worktree.
+- Read-only inspection on the default branch is fine.
+
+## After merge (cleanup)
+
+When a feature branch is merged (or abandoned):
+
+1. **`git fetch`** and **`git pull --ff-only`** on the repo’s primary checkout so `main` matches origin. If the fast-forward cannot be applied, stop and do not delete branches. If `git pull` fails, inspect untracked or local-only files (e.g. tool-generated config) before stashing; do not commit them as part of unrelated housekeeping.
+2. **`git worktree remove`** for that branch’s linked directory (e.g. `.worktrees/<branch>/`).
+3. **`git branch -d <branch>`** locally when the remote branch is gone or merged, and only after the primary checkout `HEAD` contains that merge. `git branch -d` checks that `HEAD`, not `origin`.
+4. Do not accumulate idle worktrees — keep at most **two** non-primary worktrees per repo unless a ticket explicitly needs more.
+
+## Exceptions
+
+- The user explicitly says to work on the default branch or in the primary checkout.
+- The user forbids commit, push, or opening an MR.
+- The directory is not a git repository.
+- Pure read-only Q&A with no file edits.

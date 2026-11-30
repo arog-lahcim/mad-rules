@@ -1,0 +1,40 @@
+---
+description: Order Dockerfile layers so expensive installs stay cached when source files change
+globs: "**/Dockerfile,**/Dockerfile.*,**/*.Dockerfile,**/Containerfile,**/Containerfile.*"
+alwaysApply: false
+---
+
+# Dockerfile layer order
+
+When creating or editing a `Dockerfile`, `Dockerfile.*`, or `Containerfile`, order instructions from stable and expensive to volatile and cheap. A small edit to scripts or source must not rebuild package installs, downloads, or toolchain setup.
+
+## Order
+
+1. Base image and build args that rarely change.
+2. OS packages and other heavy, rarely changing installs (`apt`/`apk`, runtimes, CLIs, large downloads).
+3. Dependency manifests only (`pyproject.toml`, `uv.lock`, `package.json`, `package-lock.json`, `go.mod`, `go.sum`, `requirements*.txt`), then the install (`uv sync`, `npm ci`, `go mod download`).
+4. Application source, scripts, configs, and tests.
+5. `CMD` / `ENTRYPOINT`.
+
+Use the same order in every stage of a multi-stage build. Copy only the files that install step needs — not `COPY . .` and not harness scripts, source, or tests — before those installs.
+
+## Required check
+
+Before finishing a new or edited Dockerfile, read it top to bottom. If a `COPY` or `ADD` of frequently changing files sits above a heavy `RUN`, move the install above that copy in the same change, including one-line edits.
+
+## Example
+
+```dockerfile
+# stable and expensive
+RUN apt-get update && apt-get install -y --no-install-recommends curl \
+    && rm -rf /var/lib/apt/lists/*
+RUN curl -fsSL https://example.com/install-cli.sh | bash
+
+# manifests, then install
+COPY pyproject.toml uv.lock ./
+RUN uv sync --frozen --no-dev
+
+# volatile files last
+COPY entrypoint.sh ./
+COPY src/ ./src/
+```

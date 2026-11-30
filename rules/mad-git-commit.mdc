@@ -1,0 +1,44 @@
+---
+description: Require mad-git-commit, sign commits outside the sandbox, and verify squash-triggered releases
+alwaysApply: true
+---
+
+# Git commits and squash releases
+
+Before **any** `git commit` (including amend, history rewrite messages, and commit summaries after push):
+
+1. Read and follow `~/.cursor/skills/Mad-Skills/mad-git-commit/SKILL.md` (`mad-git-commit`).
+2. Use conventional-commit subjects: `type:` or `type(TICKET-123):` with allowed types only (`build`, `ci`, `docs`, `feat`, `fix`, `perf`, `refactor`, `test`).
+3. If the branch name contains a Jira ticket id, put that id in the commit scope.
+4. Prefer atomic commits — one independent change per commit.
+5. No agent attribution in commit messages or trailers (`Co-authored-by`, `Made-with`, etc.).
+6. After committing, print the required summary list from the skill (hash + full subject per commit).
+7. Run `git commit` and `git commit --amend` with `required_permissions: ["all"]` (outside the sandbox). This machine has `commit.gpgsign` enabled; the sandbox cannot reach gpg-agent, so a sandboxed commit is unsigned or fails. Do not pass `--no-gpg-sign` or `--no-verify` to get a commit through the sandbox.
+
+Do not commit without applying this skill, even when the user only says "commit" briefly.
+
+## Squash merge and release verification
+
+When a repository uses squash merge and conventional commits:
+
+1. Treat the MR/PR title as the future default-branch commit subject.
+2. Use a release-triggering conventional type such as `feat(TICKET-123):` or
+   `fix(TICKET-123):`. Never use `feature(`.
+3. Fix the title or commit convention; do not add `feature` as an alias in
+   semantic-release `releaseRules`.
+
+When the repository uses semantic-release, do not equate merge with deployment.
+A chart version bump or image tag is not proof the running process executes
+that commit. Before saying a change is live, read the command, image, or
+script URI the process actually starts from. This applies whether or not
+the repository uses semantic-release.
+
+After merge, verify:
+
+1. The default-branch pipeline analyzed the squashed commit successfully.
+2. The expected version/tag/release was created.
+3. Any downstream GitOps desired version or deployment target advanced to that
+   release.
+
+If the expected version bump is missing, report the work as merged but not
+released/deployed and create the smallest valid release-triggering correction.

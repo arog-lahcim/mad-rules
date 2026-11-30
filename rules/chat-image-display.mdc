@@ -1,0 +1,22 @@
+---
+description: Show pictures inside Cursor chat without a broken image icon
+alwaysApply: true
+---
+
+# Pictures in chat
+
+Cursor chat does not render a markdown image. `![caption](file:///…png)` and `![caption](reports/…png)` both become a broken icon. This has already happened more than once. Do not try either form again.
+
+## Picture inside the message
+
+Follow `~/.cursor/skills-cursor/visualize/SKILL.md`. Write one HTML fragment under the current agent store at `visualizations/<slug>.html`, then put this tag alone on its own line:
+
+```html
+<cursor-content kind="visualization" src="visualizations/<slug>.html"></cursor-content>
+```
+
+The `src` is the file name only. Never an absolute path, and never `file://`.
+
+## File on disk
+
+A PNG or SVG the user should open (a rendered diagram, a screenshot) stays a file. Give its absolute path in backticks, as text. Do not wrap that path in `![]()`.

@@ -1,0 +1,20 @@
+---
+description: Keep tests minimal — one concern per test, no redundant layers
+alwaysApply: true
+---
+
+# Simple tests
+
+When adding or editing tests (unless the user explicitly asks for more coverage):
+
+1. **One test, one story** — Prefer a single test that asserts the behavior that matters (contract, regression, or integration path). Do not add separate tests for every helper if one caller-level test already proves the same thing.
+
+2. **No duplicate layers** — Avoid stacking unit tests on expressions, SQL builders, and reconcile mocks that repeat the same assertions. Extend an existing test with an extra assert when the case is small (e.g. one more type in a rejection list).
+
+3. **Parametrize for repetition, not copy-paste** — Same logic across files or modes → one parametrized test or one function with grouped asserts, not four near-identical functions.
+
+4. **Integration over micro-units** — For SQL generators and reconcilers, one contract test beats many one-liner expression tests.
+
+5. **Explicit exceptions** — Add extra tests or overlapping coverage only when the user, ticket, or skill requires it (e.g. security, compliance, flaky-area regression suite).
+
+Before finishing test work: count new test functions and ask whether each proves something the others do not.

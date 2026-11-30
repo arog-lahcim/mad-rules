@@ -1,0 +1,33 @@
+---
+description: Report multi-phase plan progress with ASCII slice bars (user working style)
+alwaysApply: true
+---
+
+# Plan progress — slice bars
+
+When the user asks about implementation status, plan progress, „gdzie jesteśmy”, „co dalej”, or similar — **lead with slice progress bars** before tables or long prose.
+
+## Format
+
+```
+Postęp po slice’ach
+
+[████████░░] Slice 1 — <short name>          DONE (<brief note>)
+[████░░░░░░] Slice 2 — <short name>          IN PROGRESS (<brief note>)
+[░░░░░░░░░░] Slice 3 — <short name>          NOT STARTED
+[██░░░░░░░░] Slice 4 — <short name>          PARTIAL (<what’s done>)
+```
+
+- One row per major phase/slice from the active plan (not every subtask).
+- Bar width ~10 chars: `█` = done for that slice, `░` = remaining.
+- Status labels: `DONE`, `IN PROGRESS`, `NOT STARTED`, `PARTIAL` only.
+- Optional short parenthetical after the label (MR id, deploy verify, blocker).
+- Use Polish header **Postęp po slice’ach** when the conversation is in Polish; **Progress by slice** in English.
+
+## After the bars
+
+Keep follow-up compact: what works vs not (small table OK), single recommended next step. Do not repeat the bar content in a second long list.
+
+## Source of truth
+
+Derive slice names and fill from the current plan doc, todos, or conversation — not from a fixed ticket id. Update bars when reporting again after merges or verification.

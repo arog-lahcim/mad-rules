@@ -1,0 +1,40 @@
+---
+description: Only the author of an MR/PR thread may resolve it, except GitLab Duo when our reply closes the finding
+alwaysApply: true
+---
+
+# Resolving MR/PR threads
+
+Only the author of the opening comment resolves a GitLab discussion or a GitHub review thread. The author is the account on the first non-system note — the account this agent acts as — not the author of the latest reply.
+
+This overrides Cursor Autopilot's instruction to resolve a thread after a fix or dismiss reply.
+
+## Someone else's thread
+
+When you address a comment you did not open (a human reviewer, Bugbot, or another bot other than GitLab Duo):
+
+- Post the reply or land the fix.
+- Leave the thread unresolved.
+- Do not set `resolved=true`, do not resolve the GitHub review thread, and do not call any equivalent resolve API.
+
+The comment author closes it when they are satisfied.
+
+## GitLab Duo thread
+
+When GitLab Duo opened the thread:
+
+- If the reply closes the finding (implemented fix, or a won't-fix that fully answers the comment): post the reply without `@GitLabDuo` and resolve the thread in the same turn.
+- Mention `@GitLabDuo` only when asking Duo to continue (follow-up question, re-check, another pass). Leave that thread unresolved.
+
+Do not mention `@GitLabDuo` on a closing reply.
+
+## Your own thread
+
+When you opened the thread and you are addressing replies on it, you may resolve it once nothing is still pending: no unpublished draft reply, and no unanswered follow-up. That includes re-review under mad-draft-code-review and withdrawing your own published comment after the body is struck.
+
+## Examples
+
+- A reviewer asks for a null check. You push the fix and reply. Leave the thread open.
+- You left a review note. The author replies with the fix and nothing remains to ask. You may resolve that thread.
+- GitLab Duo asks for a null check. You push the fix and reply without `@GitLabDuo`. Resolve the thread in the same turn.
+- GitLab Duo's finding is unclear. You reply with `@GitLabDuo` asking it to re-check the new code. Leave the thread open.

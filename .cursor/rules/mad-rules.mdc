@@ -1,0 +1,10 @@
+---
+description: When editing this repository, follow AGENTS.md and run the public rules audit before ship
+alwaysApply: true
+---
+
+When changing files in the **mad-rules** repository, read [AGENTS.md](../../AGENTS.md) at the repo root.
+
+Before opening a PR that changes `rules/*.mdc`, run `./scripts/audit-public-rules.sh` from the repository root and fix any failures.
+
+Do not add organization-specific clone paths or employer names to public rules — use a private overlay instead.

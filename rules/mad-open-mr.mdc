@@ -1,0 +1,66 @@
+---
+description: Open GitLab MRs and GitHub PRs — assignee, title, body, tooling
+alwaysApply: true
+---
+
+# Opening merge requests
+
+When the user asks to open/prepare an MR or PR (or you open one as part of a task), follow these defaults unless they give different instructions.
+
+## Assignee (default)
+
+**Scope: merge requests and pull requests only.** This default does not extend to issues or tickets — see [Scope](#scope--merge-requests-only).
+
+**Assign the new MR/PR to the user** when no other assignee is specified.
+
+| Host | Mechanism |
+| --- | --- |
+| GitLab | `/assign me` quick action in the MR description (works on create) |
+| GitHub | `gh pr create … --assignee @me` |
+
+Do not leave assignee empty by default. Skip assignment only when the user names someone else or explicitly says unassigned.
+
+Read the created MR/PR back and confirm the assignee actually landed. A tool reporting success is not evidence — some APIs accept an unresolvable user identifier and leave the field empty.
+
+## Scope — merge requests only
+
+This rule governs merge requests and pull requests. It says nothing about Jira issues, Linear issues, or GitHub/GitLab issues.
+
+Do not generalize the assignee default above to tracker items, and do not carry it into a subagent prompt as grounds for assigning a ticket. Whether a ticket gets an assignee is decided by the rule or skill that owns ticket creation, or by the user — not here.
+
+## GitLab
+
+Use `glab` (not raw curl) from the repo root when GitLab is the host.
+
+1. Branch pushed with `git push -u origin HEAD`
+2. Create MR:
+
+```bash
+glab mr create \
+  --title "feat(TICKET-123): short summary" \
+  --target-branch "$(git remote show origin | sed -n 's/.*HEAD branch: //p' | head -1)" \
+  --description "$(cat <<'EOF'
+## Summary
+- …
+
+## Test plan
+- [ ] …
+
+/assign me
+EOF
+)"
+```
+
+- **Title:** `feat(TICKET): …`, `fix(TICKET): …`, or repo convention; include tracker id when the branch has one. Never use `feature(` — use `feat(` per conventional commits (see `mad-git-commit`).
+- **Body:** Summary (1–3 bullets), Test plan (checklist), Related MRs / dependencies when relevant.
+- **Target branch:** the repository default branch (`main`, `master`, or whatever `origin/HEAD` points at).
+
+Organization-specific GitLab conventions (if any) belong in a private overlay rule, not in this file.
+
+## GitHub
+
+Follow the user rule for `gh pr create` (status, diff, log, push `-u`, HEREDOC body) **and** add `--assignee @me` unless instructed otherwise.
+
+## After create
+
+Return the MR/PR URL. Mention merge order when multiple related MRs exist.

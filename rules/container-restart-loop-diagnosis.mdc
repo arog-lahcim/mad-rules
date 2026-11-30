@@ -1,0 +1,57 @@
+---
+description: Diagnose container restart loops from docker events, not docker inspect
+alwaysApply: true
+---
+
+# Container restart loops
+
+When a container is crash-looping or restarting (`docker ps` shows
+`Restarting` or a rising restart count, or the exit code is `137`), start
+with the kernel's own view before forming a hypothesis:
+
+```sh
+docker events --filter container=<name> --since <window>
+```
+
+An `oom` event followed by `die 137` is an OOM kill. That is the answer;
+everything else is confirmation.
+
+## Why not `docker inspect`
+
+`.State.OOMKilled`, `.State.ExitCode` and `.State.Error` describe only the
+**latest** attempt and are reset on each restart. A container in a loop can
+therefore report `OOMKilled=false` and `ExitCode=0` while `RestartCount`
+climbs past 100. Treating those fields as ground truth sends you down wrong
+paths: a missing log reads as "it exited cleanly", and resource limits get
+dismissed as fine.
+
+`docker inspect` is still useful for the *configuration*:
+`HostConfig.Memory`, `HostConfig.MemoryReservation`, `.Config.Entrypoint`,
+`.Config.Cmd`. Use it for what was requested, `docker events` for what
+happened.
+
+## Empty logs are a signal, not a void
+
+If the container's log file is empty and its mtime predates the restart, the
+process died before writing a line. That points at OOM, entrypoint failure,
+or an image-level problem — not at an application bug. Confirm with
+`docker events` and the cgroup limit:
+
+```sh
+I=$(docker inspect <name> --format '{{.Id}}')
+cat /sys/fs/cgroup/system.slice/docker-$I.scope/memory.max
+docker stats --no-stream <name>
+```
+
+## Compose limits outside Swarm
+
+`deploy.resources.limits` in a Compose file **does** take effect without
+Swarm: it becomes `HostConfig.Memory` and a cgroup `memory.max`. The rest of
+the `deploy` block is Swarm-only, which makes it easy to assume the limits
+are decorative. They are not — a service sized at a round number below the
+app's start-up footprint restart-loops while the host has gigabytes free.
+
+Compare the limit against real usage on a sibling container before choosing
+a number, and check whether the deployment being replaced ran that service
+as a separate container at all. Concrete footprints measured in a project
+belong in that project's documentation, not here.
