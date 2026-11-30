@@ -24,6 +24,7 @@ Process **skills** (commit messages, MCP install, Jira, etc.) live in **mad-skil
 - YAML frontmatter: `description` (short), `alwaysApply: true` or `globs` as appropriate.
 - Prefer linking to a skill by name (`mad-git-commit`) rather than duplicating long procedures.
 - After edits, run `./scripts/audit-public-rules.sh`.
+- When a rule references a new skill or plugin, update [docs/DEPENDENCIES.md](docs/DEPENDENCIES.md).
 
 ## Relationship to private overlay
 
