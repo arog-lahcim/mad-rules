@@ -45,6 +45,11 @@ cd /path/to/mad-rules
 For OpenChamber / OpenCode `instructions` merge and Cledar-specific rules, use
 **agents-config** when available — see its INSTALL.md.
 
+## Dependencies
+
+Rules are one layer. Skills (Mad Skills), optional **Superpowers**, and MCP are
+documented in [docs/DEPENDENCIES.md](docs/DEPENDENCIES.md).
+
 ## Maintainers
 
 Before merging changes under `rules/`:

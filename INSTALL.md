@@ -58,7 +58,7 @@ If you have access to a private **agents-config** repository, prefer its
 `install.sh` — it deploys mad-rules plus private rules in the correct order.
 Fetch that repo’s INSTALL.md; do not duplicate private URLs here.
 
-## 6. Optional Mad Skills
+## 6. Optional Mad Skills and Superpowers
 
 Skills are **not** bundled in mad-rules. Install via mad-skills:
 
@@ -67,6 +67,10 @@ Install Mad Skills from https://github.com/arog-lahcim/mad-skills — fetch
 https://raw.githubusercontent.com/arog-lahcim/mad-skills/main/INSTALL.md and
 follow it interactively.
 ```
+
+If you deploy `git-worktree-implementation`, install the **Superpowers** plugin from
+the Cursor marketplace so the `using-git-worktrees` skill is available. See
+[docs/DEPENDENCIES.md](docs/DEPENDENCIES.md).
 
 ## 7. Maintainer verify (optional)
 
