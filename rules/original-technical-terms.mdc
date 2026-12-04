@@ -1,5 +1,5 @@
 ---
-description: Keep technical terms in their original form; do not calque them
+description: Keep every specialist technical term in its original form; the samples are not a closed list
 alwaysApply: true
 ---
 
@@ -7,9 +7,21 @@ alwaysApply: true
 
 Write documents, reports, tickets, MR descriptions, and chat replies in the user's language. Leave technical terms in the original (usually English).
 
-## No calques
+The pairs below are samples. Apply the rule to every name in the class, including names that do not appear here.
 
-Do not literally translate a term when the translation keeps the metaphor and loses the meaning.
+## What belongs to the class
+
+Keep the original when a name is the established term for a technical thing and a native rendering would be a calque or an unused coinage. The class includes, and is not limited to:
+
+- mechanisms, protocols, formats, and on-the-wire behavior
+- architecture roles, client kinds, and runtime models
+- APIs, extension mechanisms, tooling, and CLI vocabulary
+- data shapes, payloads, and design-pattern names
+- any other fixed specialist name the field already uses
+
+A calque is a word-for-word translation that keeps the metaphor and loses the meaning. If the native rendering is a calque, or you would have to invent the word, keep the original. When unsure, keep the original.
+
+## Samples
 
 - `leci po drucie` / `drut` → `on the wire` / `wire protocol`
 - `koperta` (XML) → `envelope`
@@ -37,4 +49,4 @@ Do not replace a documented term with a native synonym. Do not invent an equival
 
 ## Words that are already terms
 
-Keep words that are already terms in the document language (`serwer`, `baza danych`, `klient`). This rule targets calques, not borrowings that already work.
+Keep words that are already terms in the document language (`serwer`, `baza danych`, `klient`). This rule targets calques and unused coinages, not borrowings that already work.
