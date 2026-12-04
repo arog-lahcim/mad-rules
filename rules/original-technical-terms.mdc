@@ -1,0 +1,40 @@
+---
+description: Keep technical terms in their original form; do not calque them
+alwaysApply: true
+---
+
+# Original technical terms, not calques
+
+Write documents, reports, tickets, MR descriptions, and chat replies in the user's language. Leave technical terms in the original (usually English).
+
+## No calques
+
+Do not literally translate a term when the translation keeps the metaphor and loses the meaning.
+
+- `leci po drucie` / `drut` → `on the wire` / `wire protocol`
+- `koperta` (XML) → `envelope`
+- `gruby klient` / `cienki klient` → `thick client` / `thin client`
+- `pula połączeń` → `connection pool`
+- `punkt zaczepienia` → `extension point`
+- `hakowanie klienta` → `modifying` / `patching`
+- `w locie` → `at runtime` / `JIT`
+- `przełącznik CLI` → `CLI flag` / `switch`
+- `kształt ładunku` → `payload shape`
+- `most` (JS) → `bridge`
+
+## Form
+
+- Keep the original spelling, capitalization, and hyphens (`wire protocol`).
+- On first use in a document, a short gloss in the document language may follow in parentheses. After that, use the original alone.
+- Apply this to headings, file names, and section titles, not only prose.
+
+## Translate only when
+
+- The user explicitly asks for a translation or a localization.
+- The text is a vendor-localized UI string. Quote that string verbatim and give the original in parentheses.
+
+Do not replace a documented term with a native synonym. Do not invent an equivalent nobody uses.
+
+## Words that are already terms
+
+Keep words that are already terms in the document language (`serwer`, `baza danych`, `klient`). This rule targets calques, not borrowings that already work.
