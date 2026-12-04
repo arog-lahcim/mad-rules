@@ -20,6 +20,7 @@ may exist in a private `agents-config` repository if your account has access.
 - [`dockerfile-layer-order`](rules/dockerfile-layer-order.mdc) — Dockerfile layer ordering
 - [`container-restart-loop-diagnosis`](rules/container-restart-loop-diagnosis.mdc) — diagnose Docker restart loops
 - [`chat-image-display`](rules/chat-image-display.mdc) — inline visuals in Cursor chat
+- [`original-technical-terms`](rules/original-technical-terms.mdc) — original technical terms, not calques
 
 ## Install with an agent
 
