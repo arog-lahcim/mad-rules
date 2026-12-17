@@ -64,3 +64,7 @@ Follow the user rule for `gh pr create` (status, diff, log, push `-u`, HEREDOC b
 ## After create
 
 Return the MR/PR URL. Mention merge order when multiple related MRs exist.
+
+## Reversed open request
+
+A later instruction in the same effort can reverse the diff of a merge request or pull request that is still open. In that same turn, close the request or replace its commits so the open diff matches the new instruction. Do not leave an open request that does the opposite of the current request. If the request has already merged, do not close it. The reversal is a new request.
