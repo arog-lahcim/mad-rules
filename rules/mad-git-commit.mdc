@@ -33,6 +33,11 @@ that commit. Before saying a change is live, read the command, image, or
 script URI the process actually starts from. This applies whether or not
 the repository uses semantic-release.
 
+A green release pipeline that only publishes an artifact is not deployment.
+Before saying the change is on an environment, name the version that
+environment is configured to run and the image or command the process
+actually starts from, or say that check was not done.
+
 After merge, verify:
 
 1. The default-branch pipeline analyzed the squashed commit successfully.
